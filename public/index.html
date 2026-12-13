@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nuvio IPTV Hub · Configuración</title>
+  <meta name="theme-color" content="#070b10" />
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <img src="/assets/logo.svg" alt="" width="34" height="34" />
+      <span>Nuvio IPTV Hub</span>
+    </a>
+    <div class="topbar-actions">
+      <span id="server-chip" class="chip">conectando…</span>
+      <button id="reload" class="ghost" type="button">Actualizar</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="setup" class="card hidden">
+      <h1>Crea tu addon</h1>
+      <p class="muted">Añade tu lista IPTV (Xtream Codes o M3U). Podrás editar todo después.</p>
+      <form id="setup-form" class="stack">
+        <label>Nombre del addon
+          <input name="name" value="Mi IPTV" maxlength="80" required />
+        </label>
+        <div class="grid">
+          <label>Tipo de lista
+            <select name="kind">
+              <option value="xtream">Xtream Codes</option>
+              <option value="m3u">M3U (URL completa)</option>
+            </select>
+          </label>
+          <label>Nombre de la lista
+            <input name="listName" value="Mi lista" maxlength="120" />
+          </label>
+        </div>
+        <label>URL de la lista
+          <input name="url" placeholder="http://host:8080  ·  o http://host/get.php?username=…&password=…&type=m3u_plus" required />
+        </label>
+        <div class="grid" data-xtream>
+          <label>Usuario
+            <input name="username" autocomplete="off" />
+          </label>
+          <label>Contraseña
+            <input name="password" type="password" autocomplete="new-password" />
+          </label>
+        </div>
+        <div class="row">
+          <button type="submit" class="primary">Crear addon</button>
+          <button type="button" id="setup-probe" class="ghost">Probar conexión</button>
+        </div>
+        <p id="setup-msg" class="msg"></p>
+      </form>
+    </section>
+
+    <section id="panel" class="hidden">
+      <div id="addon-card" class="card">
+        <div class="card-head">
+          <h1>Addon</h1>
+          <span id="addon-state" class="chip">—</span>
+        </div>
+        <label class="mono-line">URL del manifest para Nuvio
+          <span class="copy-row">
+            <input id="manifest-url" readonly />
+            <button type="button" data-copy="manifest-url" class="ghost">Copiar</button>
+          </span>
+        </label>
+        <label class="mono-line">URL del panel
+          <span class="copy-row">
+            <input id="configure-url" readonly />
+            <button type="button" data-copy="configure-url" class="ghost">Copiar</button>
+          </span>
+        </label>
+        <p class="muted small">En Nuvio: Ajustes → Contenido y descubrimiento → Addons → Añadir addon → pega la URL del manifest.</p>
+        <div id="stats" class="stats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Listas IPTV</h2>
+          <div class="row">
+            <button type="button" id="sync-all" class="ghost">Sincronizar todo</button>
+            <button type="button" id="add-list" class="primary">Añadir lista</button>
+          </div>
+        </div>
+        <div id="lists"></div>
+        <form id="list-form" class="hidden stack sub">
+          <div class="grid">
+            <label>Nombre
+              <input name="name" maxlength="120" required />
+            </label>
+            <label>Tipo
+              <select name="kind">
+                <option value="xtream">Xtream Codes</option>
+                <option value="m3u">M3U</option>
+              </select>
+            </label>
+          </div>
+          <label>URL
+            <input name="url" placeholder="http://host:8080" required />
+          </label>
+          <div class="grid" data-xtream>
+            <label>Usuario
+              <input name="username" autocomplete="off" />
+            </label>
+            <label>Contraseña
+              <input name="password" type="password" autocomplete="new-password" placeholder="••••••••" />
+            </label>
+          </div>
+          <div class="grid">
+            <label>Sincronizar cada (horas)
+              <input name="syncHours" type="number" min="1" max="168" value="12" />
+            </label>
+            <label>Máximo de elementos
+              <input name="maxItems" type="number" min="100" max="500000" value="200000" />
+            </label>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="cat-live" checked /> TV en directo</label>
+            <label class="check"><input type="checkbox" name="cat-movie" checked /> Películas</label>
+            <label class="check"><input type="checkbox" name="cat-series" checked /> Series</label>
+          </div>
+          <details>
+            <summary>Opciones avanzadas</summary>
+            <div class="grid">
+              <label>User-Agent
+                <input name="userAgent" placeholder="VLC/3.0.20" />
+              </label>
+              <label>Referer
+                <input name="referer" placeholder="http://host:8080/" />
+              </label>
+            </div>
+          </details>
+          <input type="hidden" name="id" />
+          <div class="row">
+            <button type="submit" class="primary">Guardar lista</button>
+            <button type="button" id="list-probe" class="ghost">Probar</button>
+            <button type="button" id="list-cancel" class="ghost">Cancelar</button>
+          </div>
+          <p id="list-msg" class="msg"></p>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Catálogos</h2>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-cfg="catalogs.merged.live" /> Fusionado: TV en directo</label>
+          <label class="check"><input type="checkbox" data-cfg="catalogs.merged.movie" /> Fusionado: Películas</label>
+          <label class="check"><input type="checkbox" data-cfg="catalogs.merged.series" /> Fusionado: Series</label>
+          <label class="check"><input type="checkbox" data-cfg="catalogs.perList" /> Un catálogo por lista</label>
+        </div>
+        <div class="grid">
+          <label>Orden de los catálogos
+            <select data-cfg="catalogs.sort">
+              <option value="name_asc">Nombre A→Z</option>
+              <option value="name_desc">Nombre Z→A</option>
+              <option value="added_desc">Añadidos recientemente</option>
+              <option value="rating_desc">Mejor valorados</option>
+              <option value="year_desc">Año más reciente</option>
+            </select>
+          </label>
+          <label>Deduplicación
+            <select data-cfg="dedupe.enabled">
+              <option value="true">Activada</option>
+              <option value="false">Desactivada</option>
+            </select>
+          </label>
+          <label>Deduplicación por TMDB
+            <select data-cfg="dedupe.byTmdb">
+              <option value="true">Sí (TMDB/IMDb)</option>
+              <option value="false">Solo título y año</option>
+            </select>
+          </label>
+          <label>Cache de respuesta (segundos)
+            <input type="number" min="5" max="3600" data-cfg="cache.requestTtlSeconds" />
+          </label>
+          <label>Sincronización por defecto (horas)
+            <input type="number" min="1" max="168" data-cfg="cache.syncHours" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>TMDB</h2>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-cfg="tmdb.enabled" /> Enriquecer con TMDB</label>
+          <label class="check"><input type="checkbox" data-cfg="tmdb.preferTitles" /> Preferir títulos de TMDB</label>
+        </div>
+        <div class="grid">
+          <label>API key (v3 o token v4)
+            <span class="copy-row">
+              <input type="password" data-cfg="tmdb.apiKey" placeholder="Pega tu API key" autocomplete="off" />
+              <button type="button" id="tmdb-test" class="ghost">Probar</button>
+            </span>
+          </label>
+          <label>Idioma
+            <input data-cfg="tmdb.language" placeholder="es-ES" />
+          </label>
+          <label>Peticiones por segundo
+            <input type="number" min="1" max="40" data-cfg="tmdb.ratePerSecond" />
+          </label>
+        </div>
+        <p id="tmdb-msg" class="msg"></p>
+        <div class="row">
+          <button type="button" id="enrich-now" class="ghost">Relanzar enriquecimiento</button>
+          <span id="enrich-state" class="muted small"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Reproducción</h2>
+        <div class="grid">
+          <label>User-Agent por defecto
+            <input data-cfg="playback.userAgent" placeholder="VLC/3.0.20 LibVLC/3.0.20" />
+          </label>
+          <label>Referer por defecto
+            <input data-cfg="playback.referer" placeholder="(opcional)" />
+          </label>
+        </div>
+        <div class="checks">
+          <label class="check"><input type="checkbox" data-cfg="playback.proxy" /> Usar proxy firmado del addon</label>
+        </div>
+        <p class="muted small">El proxy esconde tu proveedor y aplica User-Agent/Referer. Puede reducir la velocidad en directo.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Géneros</h2>
+          <div class="row">
+            <select id="genre-scope" class="compact"></select>
+            <select id="genre-kind" class="compact">
+              <option value="live">TV en directo</option>
+              <option value="movie" selected>Películas</option>
+              <option value="series">Series</option>
+            </select>
+          </div>
+        </div>
+        <div id="genres" class="chips"></div>
+      </div>
+
+      <div class="card danger">
+        <h2>Zona de riesgo</h2>
+        <p class="muted small">Borra el addon, sus listas y toda la cache. Las URLs dejan de funcionar.</p>
+        <button type="button" id="delete-addon" class="danger-btn">Borrar addon</button>
+      </div>
+
+      <div class="savebar">
+        <span id="save-msg" class="msg"></span>
+        <button type="button" id="save" class="primary">Guardar cambios</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
