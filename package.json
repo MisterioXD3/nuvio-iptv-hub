@@ -1,0 +1,24 @@
+{
+  "name": "nuvio-iptv-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Addon IPTV/Xtream para Nuvio Mobile y Nuvio TV con catálogos fusionados, cache y enriquecimiento TMDB",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "demo": "node scripts/demo.js",
+    "smoke": "node scripts/smoke.js",
+    "test": "node --test test/e2e.test.js",
+    "test:perf": "node test/perf.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {
+    "compression": "^1.8.1",
+    "express": "^4.21.2",
+    "mysql2": "^3.24.6"
+  }
+}

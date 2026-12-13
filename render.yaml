@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: nuvio-iptv-hub
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/live
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8787"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: DATA_DIR
+        value: /data
+      # Escribe aquí la URL pública que te da Render, p. ej.
+      # https://nuvio-iptv-hub.onrender.com
+      - key: PUBLIC_URL
+        sync: false
